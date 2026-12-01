@@ -169,7 +169,9 @@ fbq('track','PageView');
                 <option value="">Carregando datas…</option>
               </select>
               <p class="err">Escolha um dia e horário.</p>
-              <p class="form-note" style="margin-top:12px">Não consegue às 17h? Acesse nossa apresentação pelo site <a href="https://time.paulabatista.com.br/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">time.paulabatista.com.br</a> e, logo após, agende um bate-papo presencial.</p>
+              <div id="avisoOutroHorario" class="form-status" role="status" style="margin-top:12px">
+                <p style="margin:0;font-size:13.5px;line-height:1.5">Sem horário que funcione para você? Acesse nossa apresentação pelo site <a href="https://time.paulabatista.com.br/" target="_blank" rel="noopener" style="color:inherit;font-weight:600">time.paulabatista.com.br</a> e, logo após, agende um bate-papo presencial.</p>
+              </div>
             </div>
             <label class="form-note" style="display:flex;gap:10px;align-items:flex-start;margin-top:14px"><input type="checkbox" name="consentimento" required style="margin-top:3px"><span>Autorizo o contato pelo WhatsApp para receber informações e o convite deste bate-papo. Consulte a política de privacidade do site.</span></label>
             <button class="btn btn-block" type="submit" style="margin-top:18px"><span>Escolher dia e horário</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -401,6 +403,11 @@ function aplicarDisponibilidade(){
   form.querySelector('input[name=consentimento]').required=!semDisponibilidade;
 }
 dispoEl.addEventListener('change',aplicarDisponibilidade);
+datasEl.addEventListener('change',()=>{
+  const outro=datasEl.value==='outro';
+  document.getElementById('avisoOutroHorario').classList.toggle('show',outro);
+  form.querySelector('input[name=consentimento]').required=!outro&&!datasEl.disabled;
+});
 document.getElementById('btnConfirmaDisponibilidade').addEventListener('click',()=>{
   dispoEl.value='sim';
   aplicarDisponibilidade();
@@ -414,7 +421,8 @@ async function carregarDatas(){
     if(!opcoes.length){datasEl.innerHTML='<option value="">Nenhuma data disponível no momento</option>';return;}
     datasEl.disabled=false;
     datasEl.innerHTML='<option value="">Escolha a data</option>'+opcoes.map(o=>
-      '<option value="'+o.data+'|'+o.horario+'">'+o.dia+' às '+o.hora+'</option>').join('');
+      '<option value="'+o.data+'|'+o.horario+'">'+o.dia+' às '+o.hora+'</option>').join('')+
+      '<option value="outro">Outro horário (não consigo nesses)</option>';
   }catch(e){
     datasEl.innerHTML='<option value="">Datas indisponíveis agora</option>';
     mostrarStatus('Não foi possível carregar as datas agora. Tente novamente em instantes.');
@@ -425,6 +433,7 @@ form.addEventListener('submit',async(e)=>{
   statusEl.classList.remove('show');
   if(!dispoEl.value){dispoEl.reportValidity();return;}
   if(dispoEl.value==='nao'){return;}
+  if(datasEl.value==='outro'){return;}
   if(!datasEl.value){mostrarStatus('Escolha um dia e horário para continuar.');return;}
   const [data,horario]=datasEl.value.split('|');
   const f=new FormData(form);
