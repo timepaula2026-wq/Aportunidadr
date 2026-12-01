@@ -20,6 +20,15 @@
 <link rel="stylesheet" href="assets/style.css">
 <!-- Meta Pixel -->
 <script>
+  const UTM_CHAVES=['source','campaign','content','term'];
+  function capturarUtm(){
+    const p=new URLSearchParams(location.search);
+    const u={};
+    UTM_CHAVES.forEach(k=>{const v=p.get('utm_'+k);if(v)u[k]=v;});
+    try{const salvo=JSON.parse(sessionStorage.getItem('utm_oportunidade')||'{}');Object.keys(u).length?sessionStorage.setItem('utm_oportunidade',JSON.stringify(u)):Object.assign(u,salvo);}catch(e){}
+    return u;
+  }
+
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init','4621300068191321');
 fbq('track','PageView');
@@ -441,7 +450,7 @@ form.addEventListener('submit',async(e)=>{
   try{
     const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       action:'cadastrar',nome:f.get('nome'),email:f.get('email'),whatsapp:f.get('whatsapp'),
-      consentimento:f.get('consentimento')==='on',data,horario})});
+      consentimento:f.get('consentimento')==='on',data,horario,utm:capturarUtm()})});
     const j=await r.json();
     if(!r.ok){mostrarStatus(j.error||'Não foi possível concluir o cadastro. Tente novamente.');return;}
     const label=datasEl.options[datasEl.selectedIndex]?.text||'';
